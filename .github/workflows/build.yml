@@ -1,0 +1,35 @@
+name: Build Custom Shadowsocks
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+
+    strategy:
+      matrix:
+        target:
+          - aarch64-apple-darwin
+          - x86_64-apple-darwin
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust
+        run: rustup target add ${{ matrix.target }}
+
+      - name: Build
+        run: |
+          cargo build --release --locked \
+            --target ${{ matrix.target }} \
+            --features aead-cipher-extra \
+            --bin sslocal
+
+      - name: Upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: sslocal-${{ matrix.target }}
+          path: target/${{ matrix.target }}/release/sslocal
